@@ -8,7 +8,7 @@ import { checkRole } from "@/utils/roles";
 import { AddVitalSigns } from "../dialogs/add-vital-signs";
 
 interface VitalSignsProps {
-  id: number | string;
+  id: string;
   patientId: string;
   doctorId: string;
   medicalId?: string;
@@ -29,7 +29,7 @@ export const VitalSigns = async ({
   doctorId,
 }: VitalSignsProps) => {
   const data = await db.medicalRecords.findFirst({
-    where: { appointment_id: Number(id) },
+    where: { appointment_id: id },
     include: {
       vital_signs: {
         orderBy: { created_at: "desc" },

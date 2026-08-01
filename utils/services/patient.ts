@@ -88,6 +88,10 @@ export async function getPatientDashboardStatistics(id: string) {
         gender: true,
         img: true,
         colorCode: true,
+              blood_group: true,
+        allergies: true,
+        medical_conditions: true,
+        insurance_provider: true,
       },
     });
 
@@ -131,6 +135,12 @@ export async function getPatientDashboardStatistics(id: string) {
       appointments
     );
     const last5Records = appointments.slice(0, 5);
+    const upcomingAppointment = appointments
+      .filter((appointment) =>
+        appointment.appointment_date >= new Date() &&
+        (appointment.status === "PENDING" || appointment.status === "SCHEDULED")
+      )
+      .sort((a, b) => a.appointment_date.getTime() - b.appointment_date.getTime())[0] ?? null;
 
     const today = daysOfWeek[new Date().getDay()];
 
@@ -161,6 +171,7 @@ export async function getPatientDashboardStatistics(id: string) {
       data,
       appointmentCounts,
       last5Records,
+      upcomingAppointment,
       totalAppointments: appointments.length,
       availableDoctor,
       monthlyData,
@@ -272,7 +283,16 @@ export async function getAllPatients({
             { email: { contains: search, mode: "insensitive" } },
           ],
         },
-        include: {
+        select: {
+          id: true,
+          first_name: true,
+          last_name: true,
+          date_of_birth: true,
+          gender: true,
+          phone: true,
+          email: true,
+          img: true,
+          colorCode: true,
           appointments: {
             select: {
               medical: {

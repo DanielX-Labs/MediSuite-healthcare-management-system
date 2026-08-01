@@ -10,6 +10,7 @@ import {
 import { generateRandomColor } from "@/utils";
 import { checkRole } from "@/utils/roles";
 import { auth, clerkClient } from "@clerk/nextjs/server";
+import { createNotification, recordAudit } from "@/lib/activity";
 
 export async function createNewStaff(data: any) {
   try {
@@ -44,12 +45,10 @@ export async function createNewStaff(data: any) {
       password: validatedValues.password,
       firstName: validatedValues.name.split(" ")[0],
       lastName: validatedValues.name.split(" ")[1],
-      publicMetadata: { role: "doctor" },
+      publicMetadata: { role: validatedValues.role.toLowerCase() },
     });
 
-    delete validatedValues["password"];
-
-    const doctor = await db.staff.create({
+    const staff = await db.staff.create({
       data: {
         name: validatedValues.name,
         phone: validatedValues.phone,
@@ -63,10 +62,12 @@ export async function createNewStaff(data: any) {
         status: "ACTIVE",
       },
     });
+    await recordAudit(userId, "CREATE", "Staff", staff.id, `Created ${staff.role.toLowerCase()} account`);
+    await createNotification(staff.id, "Welcome to MediSuite", "Your staff account is ready.", "SECURITY", "/staff");
 
     return {
       success: true,
-      message: "Doctor added successfully",
+      message: "Staff member added successfully",
       error: false,
     };
   } catch (error) {
@@ -76,6 +77,11 @@ export async function createNewStaff(data: any) {
 }
 export async function createNewDoctor(data: any) {
   try {
+    const { userId } = await auth();
+    if (!userId || !(await checkRole("ADMIN"))) {
+      return { success: false, message: "Unauthorized", error: true };
+    }
+
     const values = DoctorSchema.safeParse(data);
 
     const workingDaysValues = WorkingDaysSchema.safeParse(data?.work_schedule);
@@ -101,11 +107,11 @@ export async function createNewDoctor(data: any) {
       publicMetadata: { role: "doctor" },
     });
 
-    delete validatedValues["password"];
+    const { password: _password, ...doctorData } = validatedValues;
 
     const doctor = await db.doctor.create({
       data: {
-        ...validatedValues,
+        ...doctorData,
         id: user.id,
       },
     });
@@ -117,6 +123,8 @@ export async function createNewDoctor(data: any) {
         })
       )
     );
+    await recordAudit(userId, "CREATE", "Doctor", doctor.id, "Created doctor account");
+    await createNotification(doctor.id, "Welcome to MediSuite", "Your doctor account is ready.", "SECURITY", "/doctor");
 
     return {
       success: true,
@@ -131,13 +139,22 @@ export async function createNewDoctor(data: any) {
 
 export async function addNewService(data: any) {
   try {
+    const { userId } = await auth();
+    if (!userId || !(await checkRole("ADMIN"))) {
+      return { success: false, msg: "Unauthorized" };
+    }
+
     const isValidData = ServicesSchema.safeParse(data);
+    if (!isValidData.success) {
+      return { success: false, msg: "Invalid service information" };
+    }
 
     const validatedData = isValidData.data;
 
-    await db.services.create({
+    const service = await db.services.create({
       data: { ...validatedData!, price: Number(data.price!) },
     });
+    await recordAudit(userId, "CREATE", "Services", service.id, `Created service ${service.service_name}`);
 
     return {
       success: true,

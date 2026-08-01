@@ -26,11 +26,19 @@ interface InputProps {
   control: Control<any>;
   name: string;
   label?: string;
+  required?: boolean;
   placeholder?: string;
   inputType?: "text" | "email" | "password" | "date";
   selectList?: { label: string; value: string }[];
   defaultValue?: string;
 }
+
+const getControlledValue = (value: unknown, inputType?: InputProps["inputType"]) => {
+  if (inputType === "date" && value instanceof Date && !Number.isNaN(value.getTime())) {
+    return value.toISOString().slice(0, 10);
+  }
+  return value ?? "";
+};
 
 const RenderInput = ({ field, props }: { field: any; props: InputProps }) => {
   switch (props.type) {
@@ -41,13 +49,14 @@ const RenderInput = ({ field, props }: { field: any; props: InputProps }) => {
             type={props.inputType}
             placeholder={props.placeholder}
             {...field}
+            value={getControlledValue(field.value, props.inputType)}
           />
         </FormControl>
       );
 
     case "select":
       return (
-        <Select onValueChange={field.onChange} value={field?.value}>
+        <Select onValueChange={field.onChange} value={field.value ?? ""}>
           <FormControl>
             <SelectTrigger>
               <SelectValue placeholder={props.placeholder} />
@@ -68,7 +77,8 @@ const RenderInput = ({ field, props }: { field: any; props: InputProps }) => {
         <div className="items-top flex space-x-2">
           <Checkbox
             id={props.name}
-            onCheckedChange={(e) => field.onChange(e === true || null)}
+            checked={field.value === true}
+            onCheckedChange={(checked) => field.onChange(checked === true)}
           />
           <div className="grid gap-1.5 leading-none">
             <label
@@ -87,8 +97,8 @@ const RenderInput = ({ field, props }: { field: any; props: InputProps }) => {
         <div className="w-full">
           <FormLabel>{props.label}</FormLabel>
           <RadioGroup
-            defaultValue={props.defaultValue}
-            onChange={field.onChange}
+            value={field.value ?? props.defaultValue ?? ""}
+            onValueChange={field.onChange}
             className="flex gap-4"
           >
             {props?.selectList?.map((i, id) => (
@@ -117,6 +127,7 @@ const RenderInput = ({ field, props }: { field: any; props: InputProps }) => {
             type={props.inputType}
             placeholder={props.placeholder}
             {...field}
+            value={field.value ?? ""}
           ></Textarea>
         </FormControl>
       );
@@ -133,7 +144,7 @@ export const CustomInput = (props: InputProps) => {
       render={({ field }) => (
         <FormItem className="w-full">
           {type !== "radio" && type !== "checkbox" && (
-            <FormLabel>{label}</FormLabel>
+            <FormLabel>{label}{props.required && <span className="ml-1 text-red-500" aria-hidden="true">*</span>}</FormLabel>
           )}
           <RenderInput field={field} props={props} />
           <FormMessage />
@@ -186,7 +197,14 @@ export const SwitchInput = ({ data, setWorkSchedule }: SwitchProps) => {
           <Switch
             id={el.value}
             className="data-[state=checked]:bg-blue-600 peer"
-            onCheckedChange={(e) => handleChange(el.value, true, "09:00")}
+            onCheckedChange={(checked) => {
+              if (checked) {
+                handleChange(el.value, "start_time", "09:00");
+                handleChange(el.value, "close_time", "17:00");
+              } else {
+                setWorkSchedule(prev => prev.filter(day => day.day !== el.value));
+              }
+            }}
           />
           <Label htmlFor={el.value} className="w-20 capitalize">
             {el.value}
@@ -196,7 +214,7 @@ export const SwitchInput = ({ data, setWorkSchedule }: SwitchProps) => {
             Not working on this day
           </Label>
 
-          <div className="hidden peer-data-[state=checked]:flex items-center gap-2 pl-6:">
+          <div className="hidden peer-data-[state=checked]:flex items-center gap-2 pl-6">
             <Input
               name={`${el.label}.start_time`}
               type="time"

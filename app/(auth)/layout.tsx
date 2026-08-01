@@ -1,29 +1,7 @@
-import Image from "next/image";
+import { Activity, Check, HeartPulse, LockKeyhole, ShieldCheck, Sparkles } from "lucide-react";
+import Link from "next/link";
 import React from "react";
 
-const AuthLayout = ({ children }: { children: React.ReactNode }) => {
-  return (
-    <div className="w-full h-screen flex items-center justify-center">
-      <div className="w-1/2 h-full flex items-center justify-center">
-        {children}
-      </div>
-      <div className="hidden md:flex w-1/2 h-full relative">
-        <Image
-          src="https://images.pexels.com/photos/6129437/pexels-photo-6129437.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1"
-          width={1000}
-          height={1000}
-          alt="Doctors"
-          className="w-full h-full object-cover"
-        />
-        <div className="absolute top-0 w-full h-full bg-black bg-opacity-40 z-10 flex flex-col items-center justify-center">
-          <h1 className="text-3xl 2xl:text-5xl font-bold text-white">
-            Kinda HMS
-          </h1>
-          <p className="text-blue-500 text-base">You're welcome</p>
-        </div>
-      </div>
-    </div>
-  );
-};
-
-export default AuthLayout;
+export default function AuthLayout({ children }: { children: React.ReactNode }) {
+  return <main className="relative grid min-h-screen overflow-hidden bg-[#f7fafc] lg:grid-cols-[1.03fr_.97fr]"><section className="relative hidden overflow-hidden bg-slate-950 p-12 text-white lg:flex lg:flex-col lg:justify-between xl:p-16"><div className="auth-grid absolute inset-0 opacity-20" /><div className="auth-orb-one absolute -left-40 top-20 size-[440px] rounded-full bg-blue-600/35 blur-[100px]" /><div className="auth-orb-two absolute -bottom-48 -right-28 size-[520px] rounded-full bg-cyan-400/20 blur-[110px]" /><Link href="/" className="relative z-10 flex w-fit items-center gap-3 text-xl font-black tracking-[-.04em]"><span className="grid size-10 place-items-center rounded-2xl bg-white text-slate-950 shadow-xl shadow-black/20"><HeartPulse className="size-5" /></span>MediSuite</Link><div className="relative z-10 max-w-xl animate-rise"><span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.06] px-3.5 py-2 text-[11px] font-black uppercase tracking-[.18em] text-cyan-300 backdrop-blur"><Sparkles className="size-3.5" />Healthcare, beautifully connected</span><h1 className="mt-7 text-balance text-5xl font-black leading-[1] tracking-[-.06em] xl:text-6xl">Your entire care journey. One secure place.</h1><p className="mt-6 max-w-lg text-lg leading-8 text-slate-300">A focused workspace for appointments, records, clinical care, and billing—designed to stay out of your way.</p><div className="mt-9 grid gap-3 sm:grid-cols-2">{["Clear from the first click","Private role-based access","Connected patient history","Designed for every device"].map((item,index) => <div key={item} className="stagger-card flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.04] p-3.5 text-sm font-bold text-slate-200" style={{animationDelay:`${.25 + index * .08}s`}}><span className="grid size-6 shrink-0 place-items-center rounded-lg bg-cyan-300/10 text-cyan-300"><Check className="size-3.5" /></span>{item}</div>)}</div></div><div className="relative z-10 flex items-center justify-between gap-5"><div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-xl bg-emerald-400/10 text-emerald-300"><ShieldCheck className="size-5" /></span><div><p className="text-sm font-black">Protected access</p><p className="text-xs font-semibold text-slate-400">Your information stays private</p></div></div><div className="hidden items-center gap-2 text-xs font-bold text-slate-500 xl:flex"><Activity className="size-4 text-emerald-400" />All systems operational</div></div></section><section className="relative flex min-h-screen items-center justify-center overflow-y-auto px-5 py-24 sm:px-8 lg:py-12"><div className="hero-mesh absolute inset-0 opacity-40" /><div className="absolute -right-28 -top-28 size-96 rounded-full bg-blue-200/45 blur-3xl" /><div className="absolute -bottom-32 -left-24 size-80 rounded-full bg-cyan-100/60 blur-3xl" /><Link href="/" className="absolute left-5 top-6 z-10 flex items-center gap-2.5 text-lg font-black tracking-[-.04em] text-slate-950 lg:hidden"><span className="grid size-9 place-items-center rounded-xl bg-slate-950 text-white"><HeartPulse className="size-[18px]" /></span>MediSuite</Link><div className="relative z-10 w-full max-w-[460px] animate-rise-delayed"><div className="mb-5 flex items-center justify-center gap-2 text-xs font-extrabold text-slate-400"><LockKeyhole className="size-3.5 text-blue-600" />Secure healthcare access</div>{children}<p className="mt-6 text-center text-xs font-semibold text-slate-400">Protected by enterprise-grade authentication</p></div></section></main>;
+}

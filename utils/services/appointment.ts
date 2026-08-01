@@ -1,7 +1,7 @@
 import db from "@/lib/db";
 import { Prisma } from "@prisma/client";
 
-export async function getAppointmentById(id: number) {
+export async function getAppointmentById(id: string) {
   try {
     if (!id) {
       return {
@@ -15,7 +15,7 @@ export async function getAppointmentById(id: number) {
       where: { id },
       include: {
         doctor: {
-          select: { id: true, name: true, specialization: true, img: true },
+          select: { id: true, name: true, specialization: true, img: true, colorCode: true },
         },
         patient: {
           select: {
@@ -132,10 +132,8 @@ export async function getPatientAppointments({
               id: true,
               first_name: true,
               last_name: true,
-              phone: true,
               gender: true,
               img: true,
-              date_of_birth: true,
               colorCode: true,
             },
           },
@@ -181,7 +179,7 @@ export async function getPatientAppointments({
   }
 }
 
-export async function getAppointmentWithMedicalRecordsById(id: number) {
+export async function getAppointmentWithMedicalRecordsById(id: string) {
   try {
     if (!id) {
       return {

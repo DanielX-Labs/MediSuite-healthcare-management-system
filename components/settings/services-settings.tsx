@@ -11,11 +11,6 @@ import {
 
 const columns = [
   {
-    header: "ID",
-    key: "id",
-    className: "hidden md:table-cell",
-  },
-  {
     header: "Service Name",
     key: "name",
     className: "hidden md:table-cell",
@@ -44,11 +39,9 @@ export const ServiceSettings = async () => {
       key={item.id}
       className="border-b border-gray-200 even:bg-slate-50 text-sm hover:bg-slate-50"
     >
-      <td className="flex items-center gap-2 md:gap-4 py-4">{item?.id}</td>
-
-      <td className="hidden md:table-cell">{item.service_name}</td>
-      <td className="hidden md:table-cell capitalize">
-        {item?.price?.toFixed(2)}
+      <td><p className="font-extrabold text-slate-900">{item.service_name}</p><p className="mt-1 text-xs text-slate-400 xl:hidden">{item.description}</p></td>
+      <td className="capitalize">
+        <span className="font-black text-slate-800">₦{item?.price?.toLocaleString(undefined,{minimumFractionDigits:2})}</span>
       </td>
 
       <td className="hidden xl:table-cell w-[50%]">

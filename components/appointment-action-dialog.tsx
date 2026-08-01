@@ -20,7 +20,7 @@ import { appointmentAction } from "@/app/actions/appointment";
 
 interface ActionsProps {
   type: "approve" | "cancel";
-  id: string | number;
+  id: string;
   disabled: boolean;
 }
 
@@ -43,7 +43,7 @@ export const AppointmentActionDialog = ({
       setIsLoading(true);
       const newReason =
         reason ||
-        `Appointment has ben ${
+        `Appointment has been ${
           type === "approve" ? "scheduled" : "cancelled"
         } on ${new Date()}`;
 
@@ -57,9 +57,7 @@ export const AppointmentActionDialog = ({
         toast.success(resp.msg);
         setReason("");
         router.refresh();
-      } else if (resp.error) {
-        toast.error(resp.msg);
-      }
+      } else toast.error(resp.msg || "You are not authorized to perform this action.");
     } catch (error) {
       console.log(error);
       toast.error("Something went wrong. Try again later.");
@@ -106,7 +104,7 @@ export const AppointmentActionDialog = ({
           </span>
           <p className="text-sm text-center text-gray-500">
             {type === "approve"
-              ? "You're about to confirmed this appointment. Yes to approve or No to cancel."
+              ? "You are about to confirm this appointment."
               : "Are you sure you want to cancel this appointment?"}
           </p>
 
@@ -131,7 +129,7 @@ export const AppointmentActionDialog = ({
                   : "bg-destructive hover:bg-destructive"
               )}
             >
-              Yes, {type === "approve" ? "Approve" : "Delete"}
+              Yes, {type === "approve" ? "Approve" : "Cancel"}
             </Button>
             <DialogClose asChild>
               <Button

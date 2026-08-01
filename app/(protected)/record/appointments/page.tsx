@@ -1,7 +1,9 @@
+import { AppointmentContainer } from "@/components/appointment-container";
 import { AppointmentActionOptions } from "@/components/appointment-actions";
 import { AppointmentStatusIndicator } from "@/components/appointment-status-indicator";
+import { Pagination } from "@/components/pagination";
 import { ProfileImage } from "@/components/profile-image";
-import SearchInput from "@/components/search-input";
+import { RecordPageShell } from "@/components/record-page-shell";
 import { Table } from "@/components/tables/table";
 import { ViewAppointment } from "@/components/view-appointment";
 import { checkRole, getRole } from "@/utils/roles";
@@ -10,176 +12,9 @@ import { getPatientAppointments } from "@/utils/services/appointment";
 import { auth } from "@clerk/nextjs/server";
 import { Appointment, Doctor, Patient } from "@prisma/client";
 import { format } from "date-fns";
-import { BriefcaseBusiness } from "lucide-react";
-import React from "react";
-import { Pagination } from "@/components/pagination";
-import { AppointmentContainer } from "@/components/appointment-container";
-const columns = [
-  {
-    header: "Info",
-    key: "name",
-  },
-  {
-    header: "Date",
-    key: "appointment_date",
-    className: "hidden md:table-cell",
-  },
-  {
-    header: "Time",
-    key: "time",
-    className: "hidden md:table-cell",
-  },
-  {
-    header: "Doctor",
-    key: "doctor",
-    className: "hidden md:table-cell",
-  },
-  {
-    header: "Status",
-    key: "status",
-    className: "hidden xl:table-cell",
-  },
-  {
-    header: "Actions",
-    key: "action",
-  },
-];
-
-interface DataProps extends Appointment {
-  patient: Patient;
-  doctor: Doctor;
-}
-const Appointments = async (props: {
-  searchParams?: Promise<{ [key: string]: string | undefined }>;
-}) => {
-  const searchParams = await props.searchParams;
-  const userRole = await getRole();
-  const { userId } = await auth();
-  const isPatient = await checkRole("PATIENT");
-
-  const page = (searchParams?.p || "1") as string;
-  const searchQuery = searchParams?.q || "";
-  const id = searchParams?.id || undefined;
-
-  let queryId = undefined;
-
-  if (
-    userRole == "admin" ||
-    (userRole == "doctor" && id) ||
-    (userRole === "nurse" && id)
-  ) {
-    queryId = id;
-  } else if (userRole === "doctor" || userRole === "patient") {
-    queryId = userId;
-  } else if (userRole === "nurse") {
-    queryId = undefined;
-  }
-
-  const { data, totalPages, totalRecord, currentPage } =
-    await getPatientAppointments({
-      page,
-      search: searchQuery,
-      id: queryId!,
-    });
-
-  if (!data) return null;
-
-  const renderItem = (item: DataProps) => {
-    const patient_name = `${item?.patient?.first_name} ${item?.patient?.last_name}`;
-
-    return (
-      <tr
-        key={item?.id}
-        className="border-b border-gray-200 even:bg-slate-50 text-sm hover:bg-slate-50"
-      >
-        <td className="flex items-center gap-2 md:gap-4 py-2 xl:py-4">
-          <ProfileImage
-            url={item?.patient?.img!}
-            name={patient_name}
-            bgColor={item?.patient?.colorCode!}
-          />
-          <div>
-            <h3 className="font-semibold uppercase">{patient_name}</h3>
-            <span className="text-xs md:text-sm capitalize">
-              {item?.patient?.gender.toLowerCase()}
-            </span>
-          </div>
-        </td>
-
-        <td className="hidden md:table-cell">
-          {format(item?.appointment_date, "yyyy-MM-dd")}
-        </td>
-        <td className="hidden md:table-cell">{item.time}</td>
-
-        <td className="hidden  items-center py-2  md:table-cell">
-          <div className="flex items-center  gap-2 md:gap-4">
-            <ProfileImage
-              url={item.doctor?.img!}
-              name={item.doctor?.name}
-              bgColor={item?.doctor?.colorCode!}
-              textClassName="text-black"
-            />
-
-            <div>
-              <h3 className="font-semibold uppercase">{item.doctor?.name}</h3>
-              <span className="text-xs md:text-sm capitalize">
-                {item.doctor?.specialization}
-              </span>
-            </div>
-          </div>
-        </td>
-
-        <td className="hidden xl:table-cell">
-          <AppointmentStatusIndicator status={item.status!} />
-        </td>
-        <td>
-          <div className="flex items-center gap-2">
-            <ViewAppointment id={item?.id.toString()} />
-            <AppointmentActionOptions
-              userId={userId!}
-              patientId={item?.patient_id}
-              doctorId={item?.doctor_id}
-              status={item?.status}
-              appointmentId={item.id}
-            />
-          </div>
-        </td>
-      </tr>
-    );
-  };
-
-  return (
-    <div className="bg-white rounded-xl p-2 md:p-4 2xl:p-6">
-      <div className="flex items-center justify-between">
-        <div className="hidden lg:flex items-center gap-1">
-          <BriefcaseBusiness size={20} className="text-gray-500" />
-          <p className="text-2xl font-semibold">{totalRecord ?? 0}</p>
-          <span className="text-gray-600 text-sm xl:text-base">
-            total appointments
-          </span>
-        </div>
-
-        <div className="w-full lg:w-fit flex items-center justify-between lg:justify-start gap-2">
-          <SearchInput />
-
-          {isPatient && <AppointmentContainer id={userId!} />}
-        </div>
-      </div>
-
-      <div className="mt-6">
-        <Table columns={columns} renderRow={renderItem} data={data} />
-
-        {data?.length > 0 && (
-          <Pagination
-            totalRecords={totalRecord!}
-            currentPage={currentPage!}
-            totalPages={totalPages!}
-            limit={DATA_LIMIT}
-          />
-        )}
-      </div>
-    </div>
-  );
-};
-
-export default Appointments;
+import { CalendarDays, Clock3, Stethoscope } from "lucide-react";
+const columns=[{header:"Patient",key:"patient"},{header:"Schedule",key:"schedule",className:"hidden md:table-cell"},{header:"Physician",key:"doctor",className:"hidden lg:table-cell"},{header:"Status",key:"status",className:"hidden xl:table-cell"},{header:"Actions",key:"action"}];
+interface Row extends Appointment{patient:Patient;doctor:Doctor}
+export default async function Appointments({searchParams}:{searchParams?:Promise<{[key:string]:string|undefined}>}){const params=await searchParams;const role=await getRole();const {userId}=await auth();const isPatient=await checkRole("PATIENT");const page=params?.p||"1";const search=params?.q||"";const filterId=params?.id;let queryId:string|undefined;if(role==="admin"||(role==="doctor"&&filterId)||(role==="nurse"&&filterId))queryId=filterId;else if(role==="doctor"||role==="patient")queryId=userId!;const {data,totalPages,totalRecord,currentPage}=await getPatientAppointments({page,search,id:queryId});if(!data)throw new Error("Appointments could not be loaded");
+const row=(item:Row)=>{const patientName=`${item.patient.first_name} ${item.patient.last_name}`;return <tr key={item.id} className="group border-b border-slate-100 text-sm transition last:border-0 hover:bg-blue-50/40"><td className="py-4 pr-3"><div className="flex items-center gap-3"><ProfileImage url={item.patient.img??undefined} name={patientName} bgColor={item.patient.colorCode??undefined} className="size-11 ring-4 ring-slate-50 group-hover:ring-blue-100"/><div><h3 className="font-extrabold text-slate-900">{patientName}</h3><p className="mt-1 text-xs font-semibold capitalize text-slate-400">{item.type} · {item.patient.gender.toLowerCase()}</p></div></div></td><td className="hidden md:table-cell"><p className="flex items-center gap-1.5 text-xs font-extrabold text-slate-700"><CalendarDays className="size-3.5 text-blue-500"/>{format(item.appointment_date,"MMM d, yyyy")}</p><p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-slate-400"><Clock3 className="size-3"/>{item.time}</p></td><td className="hidden lg:table-cell"><div className="flex items-center gap-2.5"><ProfileImage url={item.doctor.img??undefined} name={item.doctor.name} bgColor={item.doctor.colorCode??undefined} className="size-8" textClassName="text-xs"/><div><p className="text-xs font-extrabold text-slate-700">Dr. {item.doctor.name}</p><p className="text-[10px] font-bold capitalize text-slate-400">{item.doctor.specialization}</p></div></div></td><td className="hidden xl:table-cell"><AppointmentStatusIndicator status={item.status}/></td><td><div className="flex items-center gap-1"><ViewAppointment id={item.id}/><AppointmentActionOptions userId={userId!} patientId={item.patient_id} doctorId={item.doctor_id} status={item.status} appointmentId={item.id}/></div></td></tr>};
+return <RecordPageShell title="Appointments" eyebrow="Care scheduling" description="Review patient bookings, visit schedules, assigned physicians, and appointment status." count={totalRecord||0} countLabel="Appointments recorded" icon={CalendarDays} action={isPatient?<div className="min-w-44 [&_button]:h-11 [&_button]:rounded-xl [&_button]:font-extrabold"><AppointmentContainer id={userId!}/></div>:undefined} empty={!data.length}><div className="overflow-x-auto px-4 pb-2 sm:px-6 [&_table]:mt-2 [&_thead_tr]:h-12 [&_th]:text-[10px] [&_th]:font-extrabold [&_th]:tracking-[.14em] [&_th]:text-slate-400"><Table columns={columns} data={data} renderRow={row}/></div>{data.length>0&&<div className="border-t border-slate-100"><Pagination totalRecords={totalRecord!} currentPage={currentPage!} totalPages={totalPages!} limit={DATA_LIMIT}/></div>}</RecordPageShell>}

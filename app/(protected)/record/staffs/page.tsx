@@ -1,131 +1,14 @@
 import { ActionDialog } from "@/components/action-dialog";
-import { ViewAction } from "@/components/action-options";
-import { DoctorForm } from "@/components/forms/doctor-form";
 import { StaffForm } from "@/components/forms/staff-form";
 import { Pagination } from "@/components/pagination";
 import { ProfileImage } from "@/components/profile-image";
-import SearchInput from "@/components/search-input";
+import { RecordPageShell } from "@/components/record-page-shell";
 import { Table } from "@/components/tables/table";
-import { Button } from "@/components/ui/button";
 import { SearchParamsProps } from "@/types";
 import { checkRole } from "@/utils/roles";
 import { DATA_LIMIT } from "@/utils/seetings";
 import { getAllStaff } from "@/utils/services/staff";
-import { Doctor, Staff } from "@prisma/client";
-import { format } from "date-fns";
-import { Users } from "lucide-react";
-import React from "react";
-
-const columns = [
-  {
-    header: "Info",
-    key: "name",
-  },
-  {
-    header: "Role",
-    key: "role",
-    className: "hidden md:table-cell",
-  },
-  {
-    header: "Phone",
-    key: "contact",
-    className: "hidden md:table-cell",
-  },
-  {
-    header: "Email",
-    key: "email",
-    className: "hidden lg:table-cell",
-  },
-  {
-    header: "Joined Date",
-    key: "created_at",
-    className: "hidden xl:table-cell",
-  },
-  {
-    header: "Actions",
-    key: "action",
-  },
-];
-
-const StaffList = async (props: SearchParamsProps) => {
-  const searchParams = await props.searchParams;
-  const page = (searchParams?.p || "1") as string;
-  const searchQuery = (searchParams?.q || "") as string;
-
-  const { data, totalPages, totalRecords, currentPage } = await getAllStaff({
-    page,
-    search: searchQuery,
-  });
-
-  if (!data) return null;
-  const isAdmin = await checkRole("ADMIN");
-
-  const renderRow = (item: Staff) => (
-    <tr
-      key={item?.id}
-      className="border-b border-gray-200 even:bg-slate-50 text-sm hover:bg-slate-50"
-    >
-      <td className="flex items-center gap-4 p-4">
-        <ProfileImage
-          url={item?.img!}
-          name={item?.name}
-          bgColor={item?.colorCode!}
-          textClassName="text-black"
-        />
-        <div>
-          <h3 className="uppercase">{item?.name}</h3>
-          <span className="text-sm capitalize">{item?.phone}</span>
-        </div>
-      </td>
-      <td className="hidden md:table-cell">{item?.role}</td>
-      <td className="hidden md:table-cell">{item?.phone}</td>
-      <td className="hidden lg:table-cell">{item?.email}</td>
-      <td className="hidden xl:table-cell">
-        {format(item?.created_at, "yyyy-MM-dd")}
-      </td>
-      <td>
-        <div className="flex items-center gap-2">
-          <ActionDialog type="staff" id={item?.id} data={item} />
-
-          {isAdmin && (
-            <ActionDialog type="delete" id={item?.id} deleteType="staff" />
-          )}
-        </div>
-      </td>
-    </tr>
-  );
-
-  return (
-    <div className="bg-white rounded-xl py-6 px-3 2xl:px-6">
-      <div className="flex items-center justify-between">
-        <div className="hidden lg:flex items-center gap-1">
-          <Users size={20} className="text-gray-500" />
-
-          <p className="text-2xl font-semibold">{totalRecords}</p>
-          <span className="text-gray-600 text-sm xl:text-base">
-            total staffs
-          </span>
-        </div>
-        <div className="w-full lg:w-fit flex items-center justify-between lg:justify-start gap-2">
-          <SearchInput />
-          {isAdmin && <StaffForm />}
-        </div>
-      </div>
-
-      <div className="mt-4">
-        <Table columns={columns} data={data} renderRow={renderRow} />
-
-        {totalPages && (
-          <Pagination
-            totalPages={totalPages}
-            currentPage={currentPage}
-            totalRecords={totalRecords}
-            limit={DATA_LIMIT}
-          />
-        )}
-      </div>
-    </div>
-  );
-};
-
-export default StaffList;
+import { BadgeCheck, Mail, Phone, UsersRound } from "lucide-react";
+const columns=[{header:"Team member",key:"member"},{header:"Role",key:"role",className:"hidden md:table-cell"},{header:"Contact",key:"contact",className:"hidden lg:table-cell"},{header:"",key:"action"}];
+type Row={id:string;name:string;role:string;department:string|null;phone:string;email:string;img:string|null;colorCode:string|null;address:string;license_number:string|null};
+export default async function StaffList(props:SearchParamsProps){const params=await props.searchParams;const {data,totalPages,totalRecords,currentPage}=await getAllStaff({page:(params?.p||"1") as string,search:(params?.q||"") as string});const isAdmin=await checkRole("ADMIN");const row=(staff:Row)=><tr key={staff.id} className="group border-b border-slate-100 text-sm transition last:border-0 hover:bg-blue-50/40"><td><div className="flex items-center gap-3"><ProfileImage url={staff.img||undefined} name={staff.name} bgColor={staff.colorCode||undefined} className="size-10 ring-4 ring-slate-50 group-hover:ring-blue-100"/><div><p className="font-extrabold text-slate-900">{staff.name}</p><p className="mt-1 text-xs font-semibold text-slate-400">{staff.department||"Department not set"}</p></div></div></td><td className="hidden md:table-cell"><span className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wider text-blue-700"><BadgeCheck className="size-3.5"/>{staff.role.replace("_"," ")}</span></td><td className="hidden lg:table-cell"><p className="flex items-center gap-1.5 font-bold text-slate-700"><Phone className="size-3.5 text-slate-400"/>{staff.phone}</p><p className="mt-1 flex items-center gap-1.5 text-xs font-semibold text-slate-400"><Mail className="size-3"/>{staff.email}</p></td><td><div className="flex justify-end gap-1"><ActionDialog type="staff" id={staff.id} data={staff}/>{isAdmin&&<ActionDialog type="delete" id={staff.id} deleteType="staff"/>}</div></td></tr>;return <RecordPageShell title="Staff" eyebrow="Care team" description="Essential team identity, role, department, and contact information." count={totalRecords||0} countLabel="Staff members" icon={UsersRound} action={isAdmin?<StaffForm/>:undefined} empty={!data.length}><div className="px-4 pb-3 pt-3 sm:px-6"><Table columns={columns} data={data} renderRow={row}/></div>{totalPages>1&&<div className="border-t border-slate-100"><Pagination totalPages={totalPages} currentPage={currentPage} totalRecords={totalRecords} limit={DATA_LIMIT}/></div>}</RecordPageShell>}

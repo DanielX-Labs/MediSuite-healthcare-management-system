@@ -6,29 +6,21 @@ interface TableProps {
   data: any[];
 }
 
-export const Table = ({ columns, renderRow, data }: TableProps) => {
-  return (
-    <table className="w-full mt-4">
+export const Table = ({ columns, renderRow, data }: TableProps) => (
+  <div className="w-full overflow-x-auto">
+    <table className="w-full min-w-[620px] border-separate border-spacing-0">
       <thead>
-        <tr className="text-left text-gray-500 text-sm lg:uppercase">
-          {columns.map(({ header, key, className }) => (
-            <th key={key} className={className}>
+        <tr className="h-11 bg-slate-50/80 text-left">
+          {columns.map(({ header, key, className }, index) => (
+            <th key={`${key}-${index}`} className={`border-y border-slate-100 px-4 text-[10px] font-black uppercase tracking-[.14em] text-slate-400 first:rounded-l-xl first:border-l last:rounded-r-xl last:border-r ${className || ""}`}>
               {header}
             </th>
           ))}
         </tr>
       </thead>
-
-      <tbody>
-        {data?.length < 1 && (
-          <tr className="text-gray-400 text-base py-10">
-            <td>No Data Found</td>
-          </tr>
-        )}
-
-        {data?.length > 0 &&
-          data?.map((item, id) => renderRow({ ...item, index: id }))}
+      <tbody className="[&_td]:px-4 [&_td]:py-3.5">
+        {!data?.length ? <tr><td colSpan={columns.length} className="py-14 text-center text-sm font-semibold text-slate-400">No records found.</td></tr> : data.map((item, index) => renderRow({ ...item, index }))}
       </tbody>
     </table>
-  );
-};
+  </div>
+);

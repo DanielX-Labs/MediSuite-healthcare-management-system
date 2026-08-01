@@ -1,21 +1,8 @@
 import { Navbar } from "@/components/navbar";
 import { Sidebar } from "@/components/sidebar";
+import { getRole } from "@/utils/roles";
 import React from "react";
-
-const ProtectedLayout = ({ children }: { children: React.ReactNode }) => {
-  return (
-    <div className="w-full h-screen flex bg-gray-200">
-      <div className="w-[14%] md:w-[8%] lg:w-[16%] xl:w-[14%]">
-        <Sidebar />
-      </div>
-
-      <div className="w-[86%] md:w-[92%] lg:w-[84%] xl:w-[86%] bg-[#F7F8FA] flex flex-col">
-        <Navbar />
-
-        <div className="h-full w-full p-2 overflow-y-scroll">{children}</div>
-      </div>
-    </div>
-  );
-};
-
-export default ProtectedLayout;
+export default async function ProtectedLayout({ children }: { children: React.ReactNode }) {
+  const role = await getRole();
+  return <div className="flex h-screen overflow-hidden bg-[#f7fafc]"><div className="w-[72px] shrink-0 lg:w-[272px]"><Sidebar role={role} /></div><div className="flex min-w-0 flex-1 flex-col"><Navbar /><main className="min-h-0 flex-1 overflow-y-auto"><div className="mx-auto w-full max-w-[1600px] px-3 py-4 sm:px-6 sm:py-6 lg:px-8">{children}</div></main></div></div>;
+}

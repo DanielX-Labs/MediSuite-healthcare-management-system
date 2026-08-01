@@ -4,7 +4,7 @@ import { checkRole } from "@/utils/roles";
 import { ReceiptText } from "lucide-react";
 import { Table } from "../tables/table";
 import { PatientBills } from "@prisma/client";
-import { format, formatDate } from "date-fns";
+import { format } from "date-fns";
 import { ActionDialog } from "../action-dialog";
 import { Separator } from "../ui/separator";
 import { AddBills } from "../dialogs/add-bills";
@@ -12,27 +12,12 @@ import { GenerateFinalBills } from "./generate-final-bill";
 
 const columns = [
   {
-    header: "No",
-    key: "no",
-    className: "hidden md:table-cell",
-  },
-  {
     header: "Service",
     key: "service",
   },
   {
-    header: "Date",
-    key: "date",
-    className: "",
-  },
-  {
     header: "Quantity",
     key: "qnty",
-    className: "hidden md:table-cell",
-  },
-  {
-    header: "Unit Price",
-    key: "price",
     className: "hidden md:table-cell",
   },
   {
@@ -56,18 +41,28 @@ interface ExtendedBillProps extends PatientBills {
 export const BillsContainer = async ({ id }: { id: string }) => {
   const [data, servicesData] = await Promise.all([
     db.payment.findFirst({
-      where: { appointment_id: Number(id) },
-      include: {
+      where: { appointment_id: id },
+      select: {
+        id: true,
+        total_amount: true,
+        discount: true,
+        amount_paid: true,
         bills: {
-          include: {
+          select: {
+            id: true,
+            service_date: true,
+            quantity: true,
+            total_cost: true,
             service: { select: { service_name: true, id: true } },
           },
-
           orderBy: { created_at: "asc" },
         },
       },
     }),
-    db.services.findMany(),
+    db.services.findMany({
+      select: { id: true, service_name: true, price: true },
+      orderBy: { service_name: "asc" },
+    }),
   ]);
 
   let totalBills = 0;
@@ -90,19 +85,14 @@ export const BillsContainer = async ({ id }: { id: string }) => {
         key={item.id}
         className="border-b border-gray-200 even:bg-slate-50 text-sm hover:bg-slate-50"
       >
-        <td className="hidden md:table-cell py-2 xl:py-6"># {item?.id}</td>
-
-        <td className="items-center py-2">{item?.service?.service_name}</td>
-
-        <td className="">{format(item?.service_date, "MMM d, yyyy")}</td>
+        <td><p className="font-extrabold text-slate-900">{item?.service?.service_name}</p><p className="mt-1 text-xs font-semibold text-slate-400">{format(item?.service_date, "MMM d, yyyy")}</p></td>
 
         <td className="hidden items-center py-2  md:table-cell">
           {item?.quantity}
         </td>
-        <td className="hidden lg:table-cell">{item?.unit_cost.toFixed(2)}</td>
-        <td>{item?.total_cost.toFixed(2)}</td>
+        <td className="font-black text-slate-800">₦{item?.total_cost.toLocaleString(undefined,{minimumFractionDigits:2})}</td>
 
-        <td className="hidden xl:table-cell">
+        <td>
           <ActionDialog
             type="delete"
             id={item?.id.toString()}

@@ -5,125 +5,46 @@ import { Pagination } from "@/components/pagination";
 import { ProfileImage } from "@/components/profile-image";
 import SearchInput from "@/components/search-input";
 import { Table } from "@/components/tables/table";
-import { Button } from "@/components/ui/button";
 import { SearchParamsProps } from "@/types";
 import { checkRole } from "@/utils/roles";
 import { DATA_LIMIT } from "@/utils/seetings";
 import { getAllDoctors } from "@/utils/services/doctor";
 import { Doctor } from "@prisma/client";
-import { format } from "date-fns";
-import { Users } from "lucide-react";
-import React from "react";
+import { BadgeCheck, Mail, Sparkles, Stethoscope, UsersRound } from "lucide-react";
 
 const columns = [
-  {
-    header: "Info",
-    key: "name",
-  },
-  {
-    header: "License #",
-    key: "license",
-    className: "hidden md:table-cell",
-  },
-  {
-    header: "Phone",
-    key: "contact",
-    className: "hidden md:table-cell",
-  },
-  {
-    header: "Email",
-    key: "email",
-    className: "hidden lg:table-cell",
-  },
-  {
-    header: "Joined Date",
-    key: "created_at",
-    className: "hidden xl:table-cell",
-  },
-  {
-    header: "Actions",
-    key: "action",
-  },
+  { header: "Doctor", key: "name" },
+  { header: "License", key: "license", className: "hidden md:table-cell" },
+  { header: "Contact", key: "contact", className: "hidden lg:table-cell" },
+  { header: "Actions", key: "action" },
 ];
 
-const DoctorsList = async (props: SearchParamsProps) => {
+export default async function DoctorsList(props: SearchParamsProps) {
   const searchParams = await props.searchParams;
   const page = (searchParams?.p || "1") as string;
-  const searchQuery = (searchParams?.q || "") as string;
-
-  const { data, totalPages, totalRecords, currentPage } = await getAllDoctors({
-    page,
-    search: searchQuery,
-  });
-
-  if (!data) return null;
+  const search = (searchParams?.q || "") as string;
+  const { data, totalPages, totalRecords, currentPage } = await getAllDoctors({ page, search });
   const isAdmin = await checkRole("ADMIN");
+  if (!data) throw new Error("Doctors could not be loaded");
 
-  const renderRow = (item: Doctor) => (
-    <tr
-      key={item?.id}
-      className="border-b border-gray-200 even:bg-slate-50 text-sm hover:bg-slate-50"
-    >
-      <td className="flex items-center gap-4 p-4">
-        <ProfileImage
-          url={item?.img!}
-          name={item?.name}
-          bgColor={item?.colorCode!}
-          textClassName="text-black"
-        />
-        <div>
-          <h3 className="uppercase">{item?.name}</h3>
-          <span className="text-sm capitalize">{item?.specialization}</span>
-        </div>
-      </td>
-      <td className="hidden md:table-cell">{item?.license_number}</td>
-      <td className="hidden md:table-cell">{item?.phone}</td>
-      <td className="hidden lg:table-cell">{item?.email}</td>
-      <td className="hidden xl:table-cell">
-        {format(item?.created_at, "yyyy-MM-dd")}
-      </td>
-      <td>
-        <div className="flex items-center gap-2">
-          <ViewAction href={`doctors/${item?.id}`} />
-          {isAdmin && (
-            <ActionDialog type="delete" id={item?.id} deleteType="doctor" />
-          )}
-        </div>
-      </td>
+  const renderRow = (doctor: Doctor) => (
+    <tr key={doctor.id} className="group border-b border-slate-100 text-sm transition-colors last:border-0 hover:bg-blue-50/40">
+      <td className="py-4 pr-3"><div className="flex items-center gap-3"><ProfileImage url={doctor.img ?? undefined} name={doctor.name} bgColor={doctor.colorCode ?? undefined} className="size-11 shrink-0 ring-4 ring-slate-50 transition group-hover:ring-blue-100" textClassName="text-sm" /><div className="min-w-0"><div className="flex items-center gap-1.5"><h3 className="truncate font-extrabold text-slate-900">Dr. {doctor.name}</h3><BadgeCheck className="size-3.5 shrink-0 text-blue-500" /></div><div className="mt-1 flex flex-wrap items-center gap-2"><span className="text-xs font-semibold capitalize text-slate-400">{doctor.specialization}</span><span className={`rounded-md px-1.5 py-0.5 text-[9px] font-extrabold uppercase tracking-wider ${doctor.type === "FULL" ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>{doctor.type === "FULL" ? "Full-time" : "Part-time"}</span></div></div></div></td>
+      <td className="hidden md:table-cell"><span className="inline-flex items-center gap-2 rounded-lg bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-600"><BadgeCheck className="size-3.5 text-slate-400" />{doctor.license_number}</span></td>
+      <td className="hidden lg:table-cell"><div className="space-y-1"><p className="font-bold text-slate-700">{doctor.phone}</p><p className="flex items-center gap-1.5 text-xs font-semibold text-slate-400"><Mail className="size-3" />{doctor.email}</p></div></td>
+      <td><div className="flex items-center gap-1"><ViewAction href={`/record/doctors/${doctor.id}`} />{isAdmin && <ActionDialog type="delete" id={doctor.id} deleteType="doctor" />}</div></td>
     </tr>
   );
 
   return (
-    <div className="bg-white rounded-xl py-6 px-3 2xl:px-6">
-      <div className="flex items-center justify-between">
-        <div className="hidden lg:flex items-center gap-1">
-          <Users size={20} className="text-gray-500" />
+    <div className="animate-rise space-y-6 pb-8">
+      <section className="relative overflow-hidden rounded-[1.75rem] bg-slate-950 p-6 text-white shadow-xl shadow-slate-950/10 sm:p-8"><div className="absolute -right-20 -top-24 size-72 rounded-full bg-blue-500/25 blur-3xl" /><div className="relative flex flex-col justify-between gap-6 lg:flex-row lg:items-end"><div><span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[.06] px-3 py-1.5 text-xs font-extrabold uppercase tracking-[.16em] text-cyan-300"><Sparkles className="size-3.5" />Clinical directory</span><h2 className="mt-4 text-3xl font-black tracking-[-.045em] sm:text-4xl">Your medical team.</h2><p className="mt-2 max-w-xl text-sm leading-6 text-slate-300">Manage clinician profiles, specialties, credentials, and schedules from one clear directory.</p></div><div className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.06] p-3 pr-5"><span className="grid size-11 place-items-center rounded-xl bg-white/10 text-cyan-300"><UsersRound className="size-5" /></span><div><p className="text-2xl font-black leading-none">{totalRecords || 0}</p><p className="mt-1 text-xs font-bold text-slate-400">Doctors registered</p></div></div></div></section>
 
-          <p className="text-2xl font-semibold">{totalRecords}</p>
-          <span className="text-gray-600 text-sm xl:text-base">
-            total doctors
-          </span>
-        </div>
-        <div className="w-full lg:w-fit flex items-center justify-between lg:justify-start gap-2">
-          <SearchInput />
-          {isAdmin && <DoctorForm />}
-        </div>
-      </div>
-
-      <div className="mt-4">
-        <Table columns={columns} data={data} renderRow={renderRow} />
-
-        {totalPages && (
-          <Pagination
-            totalPages={totalPages}
-            currentPage={currentPage}
-            totalRecords={totalRecords}
-            limit={DATA_LIMIT}
-          />
-        )}
-      </div>
+      <section className="overflow-hidden rounded-[1.75rem] border border-slate-200 bg-white shadow-sm">
+        <div className="flex flex-col justify-between gap-4 border-b border-slate-100 p-5 sm:p-6 lg:flex-row lg:items-center"><div className="flex items-center gap-3"><span className="grid size-10 place-items-center rounded-2xl bg-blue-50 text-blue-600"><Stethoscope className="size-[18px]" /></span><div><h3 className="text-lg font-black tracking-tight text-slate-900">All doctors</h3><p className="text-xs font-semibold text-slate-400">Search and manage the clinical team.</p></div></div><div className="flex flex-col gap-2 sm:flex-row"><SearchInput className="w-full sm:w-auto" />{isAdmin && <DoctorForm />}</div></div>
+        {data.length ? <div className="overflow-x-auto px-4 pb-2 sm:px-6 [&_table]:mt-2 [&_thead_tr]:h-12 [&_th]:text-[10px] [&_th]:font-extrabold [&_th]:tracking-[.14em] [&_th]:text-slate-400"><Table columns={columns} data={data} renderRow={renderRow} /></div> : <div className="flex flex-col items-center px-6 py-20 text-center"><span className="grid size-14 place-items-center rounded-2xl bg-slate-100 text-slate-400"><Stethoscope className="size-6" /></span><h3 className="mt-4 font-black text-slate-800">No doctors found</h3><p className="mt-1 text-sm text-slate-400">Try a different search or add the first doctor.</p></div>}
+        {totalPages && <div className="border-t border-slate-100"><Pagination totalPages={totalPages} currentPage={currentPage} totalRecords={totalRecords} limit={DATA_LIMIT} /></div>}
+      </section>
     </div>
   );
-};
-
-export default DoctorsList;
+}

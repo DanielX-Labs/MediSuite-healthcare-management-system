@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import { appointmentAction } from "@/app/actions/appointment";
 
 interface ActionProps {
-  id: string | number;
+  id: string;
   status: string;
 }
 export const AppointmentAction = ({ id, status }: ActionProps) => {

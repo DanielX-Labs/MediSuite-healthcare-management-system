@@ -35,15 +35,21 @@ export async function getPaymentRecords({
     const [data, totalRecords] = await Promise.all([
       db.payment.findMany({
         where: where,
-        include: {
+        select: {
+          id: true,
+          appointment_id: true,
+          bill_date: true,
+          total_amount: true,
+          discount: true,
+          amount_paid: true,
+          status: true,
           patient: {
             select: {
+              id: true,
               first_name: true,
               last_name: true,
-              date_of_birth: true,
               img: true,
               colorCode: true,
-              gender: true,
             },
           },
         },
@@ -67,7 +73,7 @@ export async function getPaymentRecords({
       status: 200,
     };
   } catch (error) {
-    console.log(error);
-    return { success: false, message: "Internal Server Error", status: 500 };
+    console.error(error);
+    throw new Error("Billing records could not be loaded");
   }
 }

@@ -23,7 +23,7 @@ export const ProfileImage = ({
         height={40}
         width={40}
         className={cn(
-          "flex md:hidden lg:block w-10 h-10 rounded-full object-cover",
+          "w-10 h-10 rounded-full object-cover shadow-sm",
           className
         )}
       />
@@ -33,13 +33,15 @@ export const ProfileImage = ({
     return (
       <div
         className={cn(
-          "flex md:hidden lg:flex w-10 h-10 rounded-full text-white text-base items-center justify-center font-light",
+          "flex w-10 h-10 rounded-full text-white text-base items-center justify-center font-bold shadow-sm ring-1 ring-white/20",
           className
         )}
         style={{ backgroundColor: bgColor || "#2563eb" }}
       >
-        <p className={textClassName}>{getInitials(name)}</p>
+        <p className={cn("drop-shadow-sm", textClassName)}>{getInitials(name)}</p>
       </div>
     );
   }
+
+  return null;
 };

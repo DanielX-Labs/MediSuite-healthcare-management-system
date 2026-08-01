@@ -11,6 +11,15 @@ export default clerkMiddleware(async (auth, req) => {
   const { userId, sessionClaims } = await auth();
   const url = new URL(req.url);
 
+  const isPublicRoute =
+    url.pathname === "/" ||
+    url.pathname.startsWith("/sign-in") ||
+    url.pathname.startsWith("/sign-up");
+
+  if (!isPublicRoute && !userId) {
+    return NextResponse.redirect(new URL("/sign-in", url.origin));
+  }
+
   const role =
     userId && sessionClaims?.metadata?.role
       ? sessionClaims.metadata.role

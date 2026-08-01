@@ -25,7 +25,7 @@ export async function getDoctorDashboardStats() {
         db.patient.count(),
         db.staff.count({ where: { role: "NURSE" } }),
         db.appointment.findMany({
-          where: { doctor_id: userId!, appointment_date: { lte: new Date() } },
+          where: { doctor_id: userId!, appointment_date: { gte: new Date(new Date().setHours(0, 0, 0, 0)) } },
           include: {
             patient: {
               select: {
@@ -48,7 +48,7 @@ export async function getDoctorDashboardStats() {
               },
             },
           },
-          orderBy: { appointment_date: "desc" },
+          orderBy: { appointment_date: "asc" },
         }),
         db.doctor.findMany({
           where: {
@@ -185,7 +185,17 @@ export async function getAllDoctors({
             { email: { contains: search, mode: "insensitive" } },
           ],
         },
-        include: { working_days: true },
+        select: {
+          id: true,
+          name: true,
+          specialization: true,
+          type: true,
+          license_number: true,
+          phone: true,
+          email: true,
+          img: true,
+          colorCode: true,
+        },
         skip: SKIP,
         take: LIMIT,
       }),

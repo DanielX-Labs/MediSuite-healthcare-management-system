@@ -3,8 +3,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useMemo, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
 import { PatientBillSchema } from "@/lib/schema";
@@ -26,12 +26,11 @@ import { addNewBill } from "@/app/actions/medical";
 interface DataProps {
   id?: string | number;
   appId?: string | number;
-  servicesData: Services[];
+  servicesData: Pick<Services, "id" | "service_name" | "price">[];
 }
 export const AddBills = ({ id, appId, servicesData }: DataProps) => {
   const [isLoading, setIsLoading] = useState(false);
   const router = useRouter();
-  const [data, setData] = useState<any>();
 
   const form = useForm<z.infer<typeof PatientBillSchema>>({
     resolver: zodResolver(PatientBillSchema),
@@ -68,24 +67,18 @@ export const AddBills = ({ id, appId, servicesData }: DataProps) => {
     }
   };
 
-  useEffect(() => {
-    if (servicesData) {
-      setData(
-        servicesData?.map((service) => ({
-          value: service.id.toString(),
-          label: service.service_name,
-        }))
-      );
-    }
-  }, [servicesData, id]);
+  const data = useMemo(() => servicesData.map(service => ({
+    value: service.id.toString(),
+    label: service.service_name,
+  })), [servicesData]);
 
-  const selectedService = form.watch("service_id");
-  const quantity = form.watch("quantity");
+  const selectedService = useWatch({ control: form.control, name: "service_id" });
+  const quantity = useWatch({ control: form.control, name: "quantity" });
 
   useEffect(() => {
     if (selectedService) {
       const unit_cost = servicesData.find(
-        (el) => el.id === Number(selectedService)
+        (el) => el.id === selectedService
       );
 
       if (unit_cost) {
@@ -98,7 +91,7 @@ export const AddBills = ({ id, appId, servicesData }: DataProps) => {
         );
       }
     }
-  }, [selectedService, quantity]);
+  }, [selectedService, quantity, servicesData, form]);
 
   return (
     <>

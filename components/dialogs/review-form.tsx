@@ -112,6 +112,7 @@ export const ReviewForm = ({ staffId }: { staffId: string }) => {
                         {[1, 2, 3, 4, 5].map((star) => (
                           <button
                             key={star}
+                            type="button"
                             onClick={() => field.onChange(star)}
                           >
                             <StarIcon

@@ -8,18 +8,9 @@ import { ActionDialog } from "../action-dialog";
 
 const columns = [
   {
-    header: "No",
-    key: "id",
-  },
-  {
     header: "Bill Date",
     key: "bill_date",
     className: "",
-  },
-  {
-    header: "Payment Date",
-    key: "pay_date",
-    className: "hidden md:table-cell",
   },
   {
     header: "Total",
@@ -27,18 +18,8 @@ const columns = [
     className: "",
   },
   {
-    header: "Discount",
-    key: "discount",
-    className: "hidden xl:table-cell",
-  },
-  {
-    header: "Payable",
-    key: "payable",
-    className: "hidden xl:table-cell",
-  },
-  {
     header: "Paid",
-    key: "payable",
+    key: "paid",
     className: "hidden xl:table-cell",
   },
   {
@@ -54,6 +35,16 @@ export const PaymentsContainer = async ({
 }) => {
   const data = await db.payment.findMany({
     where: { patient_id: patientId },
+    select: {
+      id: true,
+      appointment_id: true,
+      bill_date: true,
+      payment_date: true,
+      total_amount: true,
+      discount: true,
+      amount_paid: true,
+    },
+    orderBy: { bill_date: "desc" },
   });
 
   if (!data) return null;
@@ -65,25 +56,14 @@ export const PaymentsContainer = async ({
         key={item.id}
         className="border-b border-gray-200 even:bg-slate-50 text-sm hover:bg-slate-50"
       >
-        <td className="flex items-center gap-2 md:gap-4 py-2 xl:py-4">
-          #{item?.id}
-        </td>
-
-        <td className="lowercase">{format(item?.bill_date, "MMM d, yyyy")}</td>
-        <td className="hidden  items-center py-2  md:table-cell">
-          {format(item?.payment_date, "MMM d, yyyy")}
-        </td>
-        <td className="">{item?.total_amount.toFixed(2)}</td>
-        <td className="hidden xl:table-cell">{item?.discount.toFixed(2)}</td>
-        <td className="hidden xl:table-cell">
-          {(item?.total_amount - item?.discount).toFixed(2)}
-        </td>
-        <td className="hidden xl:table-cell">{item?.amount_paid.toFixed(2)}</td>
+        <td><p className="font-extrabold text-slate-800">{format(item?.bill_date, "MMM d, yyyy")}</p><p className="mt-1 text-xs text-slate-400">Payment {format(item?.payment_date, "MMM d")}</p></td>
+        <td className="font-black text-slate-800">₦{(item?.total_amount-item.discount).toLocaleString(undefined,{minimumFractionDigits:2})}</td>
+        <td className="hidden xl:table-cell"><p className="font-black text-emerald-600">₦{item?.amount_paid.toLocaleString(undefined,{minimumFractionDigits:2})}</p></td>
 
         <td className="">
           <div className="flex items-center">
             <ViewAction
-              href={`/record/appointments/${item?.appointment_id}?cat=bills`}
+              href={`/record/appointments/${item?.appointment_id}?cat=billing`}
             />
             {isAdmin && (
               <ActionDialog

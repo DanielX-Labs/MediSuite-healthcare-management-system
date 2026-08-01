@@ -1,4 +1,12 @@
-import { generateRandomColor } from "@/utils";
+function generateRandomColor() {
+  let color;
+  do {
+    color = `#${Math.floor(Math.random() * 0x1000000)
+      .toString(16)
+      .padStart(6, "0")}`;
+  } while (color === "#ffffff" || color === "#000000");
+  return color;
+}
 
 const { PrismaClient } = require("@prisma/client");
 const { fakerDE: faker } = require("@faker-js/faker");

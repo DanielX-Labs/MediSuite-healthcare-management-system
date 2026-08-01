@@ -1,20 +1,11 @@
 import { NewPatient } from "@/components/new-patient";
 import { getPatientById } from "@/utils/services/patient";
 import { auth } from "@clerk/nextjs/server";
-import React from "react";
+import { redirect } from "next/navigation";
 
-const Registration = async () => {
+export default async function Registration() {
   const { userId } = await auth();
-
-  const { data } = await getPatientById(userId!);
-
-  return (
-    <div className="w-full h-full flex justify-center">
-      <div className="max-w-6xl w-full relative pb-10">
-        <NewPatient data={data!} type={!data ? "create" : "update"} />
-      </div>
-    </div>
-  );
-};
-
-export default Registration;
+  if (!userId) redirect("/sign-in");
+  const { data } = await getPatientById(userId);
+  return <div className="mx-auto w-full max-w-6xl pb-12"><NewPatient data={data!} type={!data ? "create" : "update"} /></div>;
+}

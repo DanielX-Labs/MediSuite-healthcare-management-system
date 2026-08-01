@@ -2,181 +2,37 @@ import { ActionDialog } from "@/components/action-dialog";
 import { ViewAction } from "@/components/action-options";
 import { Pagination } from "@/components/pagination";
 import { ProfileImage } from "@/components/profile-image";
-import SearchInput from "@/components/search-input";
+import { RecordPageShell } from "@/components/record-page-shell";
 import { Table } from "@/components/tables/table";
-import { cn } from "@/lib/utils";
 import { SearchParamsProps } from "@/types";
 import { checkRole } from "@/utils/roles";
 import { DATA_LIMIT } from "@/utils/seetings";
 import { getPaymentRecords } from "@/utils/services/payments";
-import { Patient, Payment } from "@prisma/client";
 import { format } from "date-fns";
 import { ReceiptText } from "lucide-react";
 
 const columns = [
-  {
-    header: "RNO",
-    key: "id",
-  },
-  {
-    header: "Patient",
-    key: "info",
-    className: "",
-  },
-  {
-    header: "Contact",
-    key: "phone",
-    className: "hidden md:table-cell",
-  },
-  {
-    header: "Bill Date",
-    key: "bill_date",
-    className: "hidden md:table-cell",
-  },
-  {
-    header: "Total",
-    key: "total",
-    className: "hidden xl:table-cell",
-  },
-  {
-    header: "Discount",
-    key: "discount",
-    className: "hidden xl:table-cell",
-  },
-  {
-    header: "Payable",
-    key: "payable",
-    className: "hidden xl:table-cell",
-  },
-  {
-    header: "Paid",
-    key: "payable",
-    className: "hidden xl:table-cell",
-  },
-  {
-    header: "Status",
-    key: "status",
-    className: "hidden xl:table-cell",
-  },
-  {
-    header: "Actions",
-    key: "action",
-  },
+  { header: "Patient", key: "patient" },
+  { header: "Bill", key: "bill", className: "hidden md:table-cell" },
+  { header: "Balance", key: "balance", className: "hidden lg:table-cell" },
+  { header: "Status", key: "status" },
+  { header: "", key: "action" },
 ];
 
-interface ExtendedProps extends Payment {
-  patient: Patient;
-}
-
-const BillingPage = async (props: SearchParamsProps) => {
-  const searchParams = await props.searchParams;
-  const page = (searchParams?.p || "1") as string;
-  const searchQuery = (searchParams?.q || "") as string;
-
-  const { data, totalPages, totalRecords, currentPage } =
-    await getPaymentRecords({
-      page,
-      search: searchQuery,
-    });
-  const isAdmin = await checkRole("ADMIN");
-
-  if (!data) return null;
-
-  const renderRow = (item: ExtendedProps) => {
-    const name = item?.patient?.first_name + " " + item?.patient?.last_name;
-    const patient = item?.patient;
-
-    return (
-      <tr
-        key={item?.id + patient?.id}
-        className="border-b border-gray-200 even:bg-slate-50 text-sm hover:bg-slate-50"
-      >
-        <td># {item?.id}</td>
-        <td className="flex items-center gap-4 p-4">
-          <ProfileImage
-            url={item?.patient?.img!}
-            name={name}
-            bgColor={patient?.colorCode!}
-            textClassName="text-black"
-          />
-          <div>
-            <h3 className="uppercase">{name}</h3>
-            <span className="text-sm capitalize">{patient?.gender}</span>
-          </div>
-        </td>
-        <td className="hidden md:table-cell">{patient?.phone}</td>
-        <td className="hidden md:table-cell">
-          {format(item?.bill_date, "yyyy-MM-dd")}
-        </td>
-        <td className="hidden xl:table-cell">
-          {item?.total_amount?.toFixed(2)}
-        </td>
-        <td className="hidden xl:table-cell">{item?.discount?.toFixed(2)}</td>
-        <td className="hidden xl:table-cell">
-          {(item?.total_amount - item?.discount).toFixed(2)}
-        </td>
-        <td className="hidden xl:table-cell">
-          {(item?.amount_paid).toFixed(2)}
-        </td>
-        <td className="hidden xl:table-cell">
-          <span
-            className={cn(
-              item?.status === "UNPAID"
-                ? "text-red-600"
-                : item?.status === "PAID"
-                ? "text-emerald-600"
-                : "text-gray-600"
-            )}
-          >
-            {item?.status}
-          </span>
-        </td>
-
-        <td>
-          <ViewAction
-            href={`/appointments/${item?.appointment_id}?cat=bills`}
-          />
-
-          {isAdmin && (
-            <ActionDialog
-              type="delete"
-              deleteType="payment"
-              id={item?.id.toString()}
-            />
-          )}
-        </td>
-      </tr>
-    );
-  };
-
-  return (
-    <div className="bg-white rounded-xl py-6 px-3 2xl:px-6">
-      <div className="flex items-center justify-between">
-        <div className="hidden lg:flex items-center gap-1">
-          <ReceiptText size={20} className="text-gray-500" />
-
-          <p className="text-2xl font-semibold">{totalRecords}</p>
-          <span className="text-gray-600 text-sm xl:text-base">
-            total records
-          </span>
-        </div>
-        <div className="w-full lg:w-fit flex items-center justify-between lg:justify-start gap-2">
-          <SearchInput />
-        </div>
-      </div>
-
-      <div className="mt-4">
-        <Table columns={columns} data={data} renderRow={renderRow} />
-
-        <Pagination
-          totalPages={totalPages}
-          currentPage={currentPage}
-          totalRecords={totalRecords}
-          limit={DATA_LIMIT}
-        />
-      </div>
-    </div>
-  );
+type BillingRow = {
+  id: string; appointment_id: string; bill_date: Date; total_amount: number; discount: number; amount_paid: number; status: string;
+  patient: { id: string; first_name: string; last_name: string; img: string | null; colorCode: string | null };
 };
 
-export default BillingPage;
+export default async function BillingPage(props: SearchParamsProps) {
+  const params = await props.searchParams;
+  const { data, totalPages, totalRecords, currentPage } = await getPaymentRecords({ page: (params?.p || "1") as string, search: (params?.q || "") as string });
+  const isAdmin = await checkRole("ADMIN");
+  const row = (item: BillingRow) => {
+    const name = `${item.patient.first_name} ${item.patient.last_name}`;
+    const payable = item.total_amount - item.discount;
+    const balance = Math.max(payable - item.amount_paid, 0);
+    return <tr key={item.id} className="group border-b border-slate-100 text-sm transition last:border-0 hover:bg-blue-50/40"><td><div className="flex items-center gap-3"><ProfileImage url={item.patient.img || undefined} name={name} bgColor={item.patient.colorCode || undefined} className="size-10 ring-4 ring-slate-50 group-hover:ring-blue-100" /><div><p className="font-extrabold text-slate-900">{name}</p><p className="mt-1 text-xs font-semibold text-slate-400">{format(item.bill_date, "MMM d, yyyy")}</p></div></div></td><td className="hidden md:table-cell"><p className="font-extrabold text-slate-800">₦{payable.toLocaleString(undefined,{minimumFractionDigits:2})}</p><p className="mt-1 text-xs text-slate-400">Paid ₦{item.amount_paid.toLocaleString(undefined,{minimumFractionDigits:2})}</p></td><td className="hidden lg:table-cell"><p className={`font-black ${balance > 0 ? "text-rose-600" : "text-emerald-600"}`}>₦{balance.toLocaleString(undefined,{minimumFractionDigits:2})}</p></td><td><span className={`inline-flex rounded-lg px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wider ${item.status === "PAID" ? "bg-emerald-50 text-emerald-700" : item.status === "PART" ? "bg-amber-50 text-amber-700" : "bg-rose-50 text-rose-700"}`}>{item.status}</span></td><td><div className="flex justify-end gap-1"><ViewAction href={`/record/appointments/${item.appointment_id}?cat=billing`} />{isAdmin && <ActionDialog type="delete" deleteType="payment" id={item.id} />}</div></td></tr>;
+  };
+  return <RecordPageShell title="Billing" eyebrow="Revenue cycle" description="Review the essential payment status and outstanding balance for each patient." count={totalRecords} countLabel="Billing records" icon={ReceiptText} empty={!data.length}><div className="px-4 pb-3 pt-3 sm:px-6"><Table columns={columns} data={data} renderRow={row} /></div>{data.length > 0 && <div className="border-t border-slate-100"><Pagination totalPages={totalPages} currentPage={currentPage} totalRecords={totalRecords} limit={DATA_LIMIT} /></div>}</RecordPageShell>;
+}

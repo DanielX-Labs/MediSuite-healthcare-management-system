@@ -24,7 +24,18 @@ export async function getAllStaff({
             { email: { contains: search, mode: "insensitive" } },
           ],
         },
-
+        select: {
+          id: true,
+          name: true,
+          role: true,
+          department: true,
+          phone: true,
+          email: true,
+          img: true,
+          colorCode: true,
+          license_number: true,
+          address: true,
+        },
         skip: SKIP,
         take: LIMIT,
       }),
@@ -42,7 +53,7 @@ export async function getAllStaff({
       status: 200,
     };
   } catch (error) {
-    console.log(error);
-    return { success: false, message: "Internal Server Error", status: 500 };
+    console.error(error);
+    throw new Error("Staff records could not be loaded");
   }
 }

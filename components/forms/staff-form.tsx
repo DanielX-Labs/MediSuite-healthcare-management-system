@@ -1,167 +1,27 @@
 "use client";
-
-import { DoctorSchema, StaffSchema } from "@/lib/schema";
+import { createNewStaff } from "@/app/actions/admin";
+import { StaffSchema } from "@/lib/schema";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { Check, ChevronRight, FlaskConical, Loader2, LockKeyhole, Mail, Plus, ShieldCheck, UserRound, UsersRound } from "lucide-react";
 import { useRouter } from "next/navigation";
-import React, { useActionState, useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { z } from "zod";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "../ui/sheet";
-import { Button } from "../ui/button";
-import { Plus } from "lucide-react";
-import { Form } from "../ui/form";
-import { CustomInput, SwitchInput } from "../custom-input";
-import { SPECIALIZATION } from "@/utils/seetings";
-import { Label } from "../ui/label";
 import { toast } from "sonner";
-import { createNewDoctor, createNewStaff } from "@/app/actions/admin";
-
-const TYPES = [
-  { label: "Nurse", value: "NURSE" },
-  { label: "Laboratory", value: "LAB_TECHNICIAN" },
-];
-
+import { z } from "zod";
+import { CustomInput } from "../custom-input";
+import { Button } from "../ui/button";
+import { Form, FormControl, FormField, FormItem, FormMessage } from "../ui/form";
+import { RadioGroup, RadioGroupItem } from "../ui/radio-group";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "../ui/sheet";
+const TYPES = [{ label:"Nurse",value:"NURSE",note:"Patient care and clinical support",icon:UserRound },{ label:"Laboratory",value:"LAB_TECHNICIAN",note:"Diagnostics and laboratory services",icon:FlaskConical }];
+type Values = z.infer<typeof StaffSchema>;
 export const StaffForm = () => {
-  const [isLoading, setIsLoading] = useState(false);
-  const router = useRouter();
-
-  const form = useForm<z.infer<typeof StaffSchema>>({
-    resolver: zodResolver(StaffSchema),
-    defaultValues: {
-      name: "",
-      email: "",
-      phone: "",
-      role: "NURSE",
-      address: "",
-      department: "",
-      img: "",
-      password: "",
-      license_number: "",
-    },
-  });
-
-  const handleSubmit = async (values: z.infer<typeof StaffSchema>) => {
-    try {
-      setIsLoading(true);
-      const resp = await createNewStaff(values);
-
-      if (resp.success) {
-        toast.success("Staff added successfully!");
-
-        form.reset();
-        router.refresh();
-      } else if (resp.error) {
-        toast.error(resp.message);
-      }
-    } catch (error) {
-      console.log(error);
-      toast.error("Something went wrong");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  return (
-    <Sheet>
-      <SheetTrigger asChild>
-        <Button>
-          <Plus size={20} />
-          New Staff
-        </Button>
-      </SheetTrigger>
-
-      <SheetContent className="rounded-xl rounded-r-xl md:h-[90%] md:top-[5%] md:right-[1%] w-full overflow-y-scroll">
-        <SheetHeader>
-          <SheetTitle>Add New Staff</SheetTitle>
-        </SheetHeader>
-
-        <div>
-          <Form {...form}>
-            <form
-              onSubmit={form.handleSubmit(handleSubmit)}
-              className="space-y-8 mt-5 2xl:mt-10"
-            >
-              <CustomInput
-                type="radio"
-                selectList={TYPES}
-                control={form.control}
-                name="role"
-                label="Type"
-                placeholder=""
-                defaultValue="NURSE"
-              />
-
-              <CustomInput
-                type="input"
-                control={form.control}
-                name="name"
-                placeholder="Staff name"
-                label="Full Name"
-              />
-
-              <div className="flex items-center gap-2">
-                <CustomInput
-                  type="input"
-                  control={form.control}
-                  name="email"
-                  placeholder="john@example.com"
-                  label="Email Address"
-                />
-
-                <CustomInput
-                  type="input"
-                  control={form.control}
-                  name="phone"
-                  placeholder="9225600735"
-                  label="Contact Number"
-                />
-              </div>
-
-              <CustomInput
-                type="input"
-                control={form.control}
-                name="license_number"
-                placeholder="License Number"
-                label="License Number"
-              />
-              <CustomInput
-                type="input"
-                control={form.control}
-                name="department"
-                placeholder="Children's ward"
-                label="Department"
-              />
-
-              <CustomInput
-                type="input"
-                control={form.control}
-                name="address"
-                placeholder="1479 Street, Apt 1839-G, NY"
-                label="Address"
-              />
-
-              <CustomInput
-                type="input"
-                control={form.control}
-                name="password"
-                placeholder=""
-                label="Password"
-                inputType="password"
-              />
-
-              <Button type="submit" disabled={isLoading} className="w-full">
-                Submit
-              </Button>
-            </form>
-          </Form>
-        </div>
-      </SheetContent>
-    </Sheet>
-  );
+ const [open,setOpen]=useState(false); const [loading,setLoading]=useState(false); const router=useRouter();
+ const form=useForm<Values>({resolver:zodResolver(StaffSchema),defaultValues:{name:"",email:"",phone:"",role:"NURSE",address:"",department:"",img:"",password:"",license_number:""}});
+ const submit=async(values:Values)=>{try{setLoading(true);const response=await createNewStaff(values);if(response.success){toast.success("Staff member added successfully");form.reset();setOpen(false);router.refresh()}else toast.error(response.message||"Could not add staff member")}catch(error){console.error(error);toast.error("Something went wrong")}finally{setLoading(false)}};
+ return <Sheet open={open} onOpenChange={setOpen}><SheetTrigger asChild><Button className="h-11 gap-2 rounded-xl bg-blue-600 px-4 font-extrabold text-white shadow-lg shadow-blue-600/20 hover:bg-blue-700"><Plus className="size-4" />Add staff</Button></SheetTrigger><SheetContent className="w-full overflow-hidden border-0 bg-[#f7fafc] p-0 sm:max-w-2xl"><div className="flex h-full flex-col"><div className="relative overflow-hidden bg-slate-950 px-6 pb-7 pt-8 text-white sm:px-8"><div className="absolute -right-16 -top-20 size-56 rounded-full bg-blue-500/30 blur-3xl"/><SheetHeader className="relative pr-10"><div className="mb-4 grid size-11 place-items-center rounded-2xl bg-white/10 text-cyan-300"><UsersRound className="size-5"/></div><SheetTitle className="text-2xl font-black tracking-[-.04em] text-white sm:text-3xl">Add a staff member</SheetTitle><SheetDescription className="max-w-lg leading-6 text-slate-300">Create a secure account and assign the right healthcare role.</SheetDescription></SheetHeader></div><div className="flex-1 overflow-y-auto px-4 py-5 sm:px-8 sm:py-7"><Form {...form}><form id="staff-create-form" onSubmit={form.handleSubmit(submit)} className="space-y-5 [&_input]:h-12 [&_input]:rounded-xl [&_input]:border-slate-200">
+ <section className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-sm"><div className="mb-5"><h3 className="font-black text-slate-900">Staff role</h3><p className="text-xs font-semibold text-slate-400">Choose the team member’s primary responsibility.</p></div><FormField control={form.control} name="role" render={({field})=><FormItem><FormControl><RadioGroup value={field.value} onValueChange={field.onChange} className="grid gap-3 sm:grid-cols-2">{TYPES.map(({label,value,note,icon:Icon})=><label key={value} htmlFor={`staff-${value}`} className={`flex cursor-pointer items-center gap-3 rounded-2xl border p-4 transition ${field.value===value?"border-blue-500 bg-blue-50 ring-2 ring-blue-100":"border-slate-200 hover:border-slate-300"}`}><RadioGroupItem id={`staff-${value}`} value={value}/><span className="grid size-9 place-items-center rounded-xl bg-white text-blue-600 shadow-sm"><Icon className="size-4"/></span><div className="flex-1"><p className="text-sm font-extrabold text-slate-800">{label}</p><p className="text-xs font-semibold text-slate-400">{note}</p></div>{field.value===value&&<Check className="size-4 text-blue-600"/>}</label>)}</RadioGroup></FormControl><FormMessage/></FormItem>}/></section>
+ <section className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-sm"><div className="mb-5 flex items-center gap-3"><span className="grid size-10 place-items-center rounded-2xl bg-violet-50 text-violet-600"><UserRound className="size-[18px]"/></span><div><h3 className="font-black text-slate-900">Professional information</h3><p className="text-xs font-semibold text-slate-400">Identity and workplace details.</p></div></div><div className="grid gap-5 sm:grid-cols-2"><div className="sm:col-span-2"><CustomInput type="input" control={form.control} name="name" label="Full name" placeholder="Jane Smith" required/></div><CustomInput type="input" control={form.control} name="license_number" label="License number" placeholder="Professional license (optional)"/><CustomInput type="input" control={form.control} name="department" label="Department" placeholder="e.g. Children’s ward"/></div></section>
+ <section className="rounded-[1.5rem] border border-slate-200 bg-white p-5 shadow-sm"><div className="mb-5 flex items-center gap-3"><span className="grid size-10 place-items-center rounded-2xl bg-emerald-50 text-emerald-600"><Mail className="size-[18px]"/></span><div><h3 className="font-black text-slate-900">Contact & account</h3><p className="text-xs font-semibold text-slate-400">Contact details and secure sign-in.</p></div></div><div className="grid gap-5 sm:grid-cols-2"><CustomInput type="input" control={form.control} name="email" label="Email address" placeholder="staff@example.com" inputType="email" required/><CustomInput type="input" control={form.control} name="phone" label="Contact number" placeholder="10-digit phone number" required/><div className="sm:col-span-2"><CustomInput type="input" control={form.control} name="address" label="Address" placeholder="Current residential address" required/></div><div className="sm:col-span-2"><CustomInput type="input" control={form.control} name="password" label="Temporary password" placeholder="Minimum 8 characters" inputType="password" required/></div></div><div className="mt-4 flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-xs font-semibold leading-5 text-amber-800"><LockKeyhole className="mt-0.5 size-4 shrink-0"/>Share this temporary password securely with the staff member.</div></section>
+ </form></Form></div><div className="border-t border-slate-200 bg-white px-4 py-4 sm:px-8"><div className="mb-3 flex items-center gap-2 text-xs font-semibold text-slate-400"><ShieldCheck className="size-4 text-emerald-500"/>Access is restricted according to the selected role.</div><Button form="staff-create-form" type="submit" disabled={loading} className="h-12 w-full rounded-xl bg-blue-600 font-extrabold text-white shadow-lg shadow-blue-600/20 hover:bg-blue-700">{loading?<><Loader2 className="mr-2 size-4 animate-spin"/>Creating account</>:<>Create staff profile<ChevronRight className="ml-1 size-4"/></>}</Button></div></div></SheetContent></Sheet>;
 };

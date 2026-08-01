@@ -11,7 +11,7 @@ interface ActionsProps {
   status: string;
   patientId: string;
   doctorId: string;
-  appointmentId: number;
+  appointmentId: string;
 }
 
 export const AppointmentActionOptions = async ({
@@ -44,12 +44,12 @@ export const AppointmentActionOptions = async ({
             className="w-full justify-start"
             asChild
           >
-            <Link href={`appointments/${appointmentId}`}>
+            <Link href={`/record/appointments/${appointmentId}`}>
               <User size={16} /> View Full Details
             </Link>
           </Button>
 
-          {status !== "SCHEDULED" && (
+          {status === "PENDING" && (
             <AppointmentActionDialog
               type="approve"
               id={appointmentId}
@@ -60,7 +60,7 @@ export const AppointmentActionOptions = async ({
             type="cancel"
             id={appointmentId}
             disabled={
-              status === "PENDING" &&
+              (status === "PENDING" || status === "SCHEDULED") &&
               (isAdmin || user.userId === doctorId || user.userId === patientId)
             }
           />

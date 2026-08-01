@@ -35,31 +35,26 @@ export async function getMedicalRecords({
     const [data, totalRecords] = await Promise.all([
       db.medicalRecords.findMany({
         where: where,
-        include: {
+        select: {
+          id: true,
+          appointment_id: true,
+          patient_id: true,
+          doctor_id: true,
+          created_at: true,
           patient: {
             select: {
+              id: true,
               first_name: true,
               last_name: true,
-              date_of_birth: true,
               img: true,
               colorCode: true,
               gender: true,
             },
           },
-
           diagnosis: {
-            include: {
-              doctor: {
-                select: {
-                  name: true,
-                  specialization: true,
-                  img: true,
-                  colorCode: true,
-                },
-              },
-            },
+            select: { id: true },
           },
-          lab_test: true,
+          lab_test: { select: { id: true } },
         },
         skip: SKIP,
         take: LIMIT,
@@ -81,7 +76,7 @@ export async function getMedicalRecords({
       status: 200,
     };
   } catch (error) {
-    console.log(error);
-    return { success: false, message: "Internal Server Error", status: 500 };
+    console.error(error);
+    throw new Error("Medical records could not be loaded");
   }
 }
