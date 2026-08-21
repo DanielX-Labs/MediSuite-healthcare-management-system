@@ -215,7 +215,7 @@ fullstack-healthcare/
 
 ## Requirements
 
-- Node.js 20.9 or newer
+- Node.js 22
 - npm
 - A MongoDB Atlas cluster or another Prisma-compatible MongoDB replica set
 - A Clerk application with production or development keys
