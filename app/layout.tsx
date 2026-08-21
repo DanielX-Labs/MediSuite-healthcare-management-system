@@ -16,7 +16,7 @@ const geistMono = localFont({
 });
 
 export const metadata: Metadata = {
-  title: { default: "MediSuite — Healthcare, beautifully connected", template: "%s | MediSuite" },
+  title: { default: "MediSuite \u2014 Healthcare, beautifully connected", template: "%s | MediSuite" },
   description: "A secure, modern healthcare workspace for patients and care teams.",
 };
 
