@@ -136,6 +136,19 @@ export const PaymentSchema = z.object({
   // amount_paid: z.string(),
 });
 
+export const MedicalRecordPlanSchema = z.object({
+  treatment_plan: z.string().trim().max(4000).optional().default(""),
+  prescriptions: z.string().trim().max(4000).optional().default(""),
+  lab_request: z.string().trim().max(4000).optional().default(""),
+  notes: z.string().trim().max(4000).optional().default(""),
+});
+
+export const RecordPaymentSchema = z.object({
+  payment_id: z.string().min(1, "Payment record is required"),
+  amount: z.coerce.number().positive("Enter an amount greater than zero"),
+  payment_method: z.enum(["CASH", "CARD"]),
+});
+
 export const PatientBillSchema = z.object({
   bill_id: z.string(),
   service_id: z.string(),

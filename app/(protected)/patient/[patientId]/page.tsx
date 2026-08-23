@@ -6,6 +6,8 @@ import { auth } from "@clerk/nextjs/server";
 import { differenceInYears, format } from "date-fns";
 import { Activity, ArrowLeft, CalendarDays, CheckCircle2, ChevronRight, CircleDollarSign, Droplets, FileHeart, HeartPulse, Mail, MapPin, Phone, ShieldCheck, UserRound, UsersRound } from "lucide-react";
 import Link from "next/link";
+import { getRole } from "@/utils/roles";
+import { notFound } from "next/navigation";
 
 interface ParamsProps {
   params: Promise<{ patientId: string }>;
@@ -21,8 +23,12 @@ export default async function PatientProfile({ params, searchParams }: ParamsPro
   const query = await searchParams;
   const isSelf = route.patientId === "self";
   const { userId } = await auth();
+  const role = await getRole();
   const id = isSelf ? userId! : route.patientId;
   const category = Array.isArray(query?.cat) ? query?.cat[0] : query?.cat || "medical-history";
+  if ((role === "patient" && id !== userId) || (role === "nurse" && category === "payments")) {
+    notFound();
+  }
   const { data } = await getPatientFullDataById(id);
   if (!data) return <div className="rounded-3xl border border-slate-200 bg-white p-12 text-center"><FileHeart className="mx-auto size-10 text-slate-300" /><h2 className="mt-4 text-xl font-black">Patient record unavailable</h2></div>;
 
@@ -32,7 +38,7 @@ export default async function PatientProfile({ params, searchParams }: ParamsPro
     { label: "Medical history", href: "?cat=medical-history", value: "medical-history", icon: FileHeart },
     { label: "Billing", href: "?cat=payments", value: "payments", icon: CircleDollarSign },
     { label: "Appointments", href: `/record/appointments?id=${id}`, value: "appointments", icon: CalendarDays },
-  ];
+  ].filter(tab => role !== "nurse" || tab.value !== "payments");
 
   return (
     <div className="animate-rise space-y-6 pb-10">

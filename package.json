@@ -13,6 +13,8 @@
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "prisma db seed",
+    "db:backfill-appointment-slots": "node scripts/backfill-appointment-slots.mjs",
+    "db:resolve-conflicts": "node scripts/resolve-data-conflicts.mjs",
     "typecheck": "tsc --noEmit"
   },
   "prisma": {

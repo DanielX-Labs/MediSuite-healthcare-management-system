@@ -51,6 +51,7 @@ export async function updatePatient(data: any, pid: string) {
   }
 }
 export async function createNewPatient(data: any, pid: string) {
+  let createdUserId: string | null = null;
   try {
     const { userId } = await auth();
     if (!userId) return { success: false, error: true, msg: "Unauthorized" };
@@ -83,6 +84,7 @@ export async function createNewPatient(data: any, pid: string) {
       });
 
       patient_id = user?.id;
+      createdUserId = user.id;
     } else {
       await client.users.updateUser(pid, {
         publicMetadata: { role: "patient" },
@@ -100,6 +102,11 @@ export async function createNewPatient(data: any, pid: string) {
 
     return { success: true, error: false, msg: "Patient created successfully" };
   } catch (error: any) {
+    if (createdUserId) {
+      await db.patient.deleteMany({ where: { id: createdUserId } }).catch(() => undefined);
+      const client = await clerkClient();
+      await client.users.deleteUser(createdUserId).catch(() => undefined);
+    }
     console.error(error);
     return { success: false, error: true, msg: error?.message };
   }

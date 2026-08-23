@@ -9,6 +9,8 @@ import { ActionDialog } from "../action-dialog";
 import { Separator } from "../ui/separator";
 import { AddBills } from "../dialogs/add-bills";
 import { GenerateFinalBills } from "./generate-final-bill";
+import { RecordPayment } from "./record-payment";
+import { PrintReceipt } from "./print-receipt";
 
 const columns = [
   {
@@ -47,6 +49,10 @@ export const BillsContainer = async ({ id }: { id: string }) => {
         total_amount: true,
         discount: true,
         amount_paid: true,
+        status: true,
+        payment_method: true,
+        payment_date: true,
+        receipt_number: true,
         bills: {
           select: {
             id: true,
@@ -74,6 +80,9 @@ export const BillsContainer = async ({ id }: { id: string }) => {
         discount: data?.discount,
       })
     : null;
+  const payable = data ? Math.max(data.total_amount - data.discount, 0) : 0;
+  const balance = Math.max(payable - (data?.amount_paid || 0), 0);
+  const canRecordPayment = (await checkRole("ADMIN")) || (await checkRole("CASHIER"));
 
   if (billData) {
     totalBills = billData.reduce((sum, acc) => sum + acc.total_cost, 0);
@@ -104,7 +113,7 @@ export const BillsContainer = async ({ id }: { id: string }) => {
   };
 
   return (
-    <div className="bg-white rounded-xl p-2 2xl:p-4">
+    <div className="print-receipt bg-white rounded-xl p-2 2xl:p-4">
       <div className="w-full flex flex-col md:flex-row md:items-center justify-between mb-6">
         <div className="">
           <h1 className="font-semibold text-xl">Patient Bills</h1>
@@ -124,11 +133,14 @@ export const BillsContainer = async ({ id }: { id: string }) => {
             <GenerateFinalBills id={data?.id} total_bill={totalBills} />
           </div>
         )}
+        {data && <div className="mt-5 flex gap-2 md:mt-0">{canRecordPayment && <RecordPayment paymentId={data.id} balance={balance} />}<PrintReceipt /></div>}
       </div>
 
       <Table columns={columns} renderRow={renderRow} data={billData!} />
 
       <Separator />
+
+      {data && <div className="print-receipt my-4 rounded-xl border border-dashed border-slate-200 p-4 text-sm"><div className="flex flex-wrap justify-between gap-2"><div><p className="font-black">Receipt #{data.receipt_number}</p><p className="text-slate-500">Status: {data.status} · Method: {data.payment_method}</p></div><p className="font-bold">Paid: ₦{data.amount_paid.toFixed(2)}</p></div></div>}
 
       <div className="flex flex-wrap lg:flex-nowrap items-center justify-between md:text-center py-2 space-y-6">
         <div className="w-[120px]">
@@ -150,7 +162,7 @@ export const BillsContainer = async ({ id }: { id: string }) => {
         <div className="w-[120px]">
           <span className="text-gray-500">Payable</span>
           <p className="text-xl font-semibold ">
-            {(discount?.finalAmount || 0.0).toFixed(2)}
+            {payable.toFixed(2)}
           </p>
         </div>
         <div className="w-[120px]">
@@ -162,7 +174,7 @@ export const BillsContainer = async ({ id }: { id: string }) => {
         <div className="w-[120px]">
           <span className="text-gray-500">Unpaid Amount</span>
           <p className="text-xl font-semibold text-red-600">
-            {(discount?.finalAmount! - data?.amount_paid! || 0.0).toFixed(2)}
+            {balance.toFixed(2)}
           </p>
         </div>
       </div>

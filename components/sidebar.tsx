@@ -16,6 +16,7 @@ const links: {label:string; href:string; access:string[]; icon:LucideIcon}[] = [
   { label:"Billing", href:"/record/billing", access:["admin","doctor","cashier"], icon:CreditCard },
   { label:"My health record", href:"/patient/self", access:["patient"], icon:Activity },
   { label:"Notifications", href:"/notifications", access:all, icon:Bell },
+  { label:"Profile & image", href:"/profile", access:all, icon:UserRound },
   { label:"Leave", href:"/leave", access:["admin","doctor","nurse","lab technician","lab_technician","cashier"], icon:CalendarOff },
   { label:"Audit logs", href:"/admin/audit-logs", access:["admin"], icon:FileClock },
   { label:"Settings", href:"/admin/system-settings", access:["admin"], icon:Settings },

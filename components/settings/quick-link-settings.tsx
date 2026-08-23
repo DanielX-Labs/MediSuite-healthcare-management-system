@@ -15,6 +15,7 @@ export const SettingsQuickLinks = () => {
         >
           Services
         </Link>
+        <Link href="?cat=general" className="px-4 py-2 rounded-lg bg-gray-100 text-gray-600">General</Link>
       </CardContent>
     </Card>
   );

@@ -6,6 +6,7 @@ import {
 } from "@/components/dialogs/review-form";
 import db from "@/lib/db";
 import { auth, clerkClient } from "@clerk/nextjs/server";
+import { Prisma } from "@prisma/client";
 import { checkRole } from "@/utils/roles";
 import { recordAudit } from "@/lib/activity";
 
@@ -18,6 +19,11 @@ export async function deleteDataById(
     const { userId } = await auth();
     if (!userId || !(await checkRole("ADMIN"))) {
       return { success: false, message: "Unauthorized", status: 403 };
+    }
+
+    if (deleteType === "staff" || deleteType === "patient" || deleteType === "doctor") {
+      const client = await clerkClient();
+      await client.users.deleteUser(id);
     }
 
     switch (deleteType) {
@@ -38,14 +44,6 @@ export async function deleteDataById(
         break;
     }
 
-    if (
-      deleteType === "staff" ||
-      deleteType === "patient" ||
-      deleteType === "doctor"
-    ) {
-      const client = await clerkClient();
-      await client.users.deleteUser(id);
-    }
     await recordAudit(userId, "DELETE", deleteType, id, `Deleted ${deleteType} record`);
 
     return {
@@ -72,6 +70,25 @@ export async function createReview(values: ReviewFormValues) {
     }
     const validatedFields = reviewSchema.parse(values);
 
+    const completedAppointment = await db.appointment.findFirst({
+      where: {
+        patient_id: userId,
+        doctor_id: validatedFields.staff_id,
+        status: "COMPLETED",
+      },
+      select: { id: true },
+    });
+    if (!completedAppointment) {
+      return { success: false, message: "You can review a doctor after a completed appointment", status: 403 };
+    }
+    const existingReview = await db.rating.findFirst({
+      where: { patient_id: userId, staff_id: validatedFields.staff_id },
+      select: { id: true },
+    });
+    if (existingReview) {
+      return { success: false, message: "You have already reviewed this doctor", status: 409 };
+    }
+
     const rating = await db.rating.create({
       data: {
         ...validatedFields,
@@ -85,6 +102,9 @@ export async function createReview(values: ReviewFormValues) {
       status: 200,
     };
   } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      return { success: false, message: "You have already reviewed this doctor", status: 409 };
+    }
     console.log(error);
 
     return {

@@ -46,8 +46,8 @@ const AppointmentDetailsPage = async ({
   const canView =
     role === "admin" ||
     role === "nurse" ||
-    role === "lab_technician" ||
-    role === "cashier" ||
+    (role === "lab_technician" && data.medical.some(record => record.lab_test.length > 0)) ||
+    (role === "cashier" && data.bills.length > 0) ||
     (role === "patient" && data.patient_id === userId) ||
     (role === "doctor" && data.doctor_id === userId);
   if (!canView || !allowedCategories[role]?.includes(cat)) notFound();

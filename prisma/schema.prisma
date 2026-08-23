@@ -160,6 +160,7 @@ model Appointment {
   doctor_id        String
   appointment_date DateTime
   time             String
+  slot_key         String            @unique
   status           AppointmentStatus @default(PENDING)
   type             String
   note             String?
@@ -309,6 +310,8 @@ model Rating {
 
   created_at DateTime @default(now())
   updated_at DateTime @updatedAt
+
+  @@unique([patient_id, staff_id])
 }
 
 model Services {
@@ -352,4 +355,16 @@ model LeaveRequest {
   updated_at   DateTime    @updatedAt
 
   @@index([requester_id, status])
+}
+
+model AppSettings {
+  id                        String   @id @map("_id")
+  facility_name             String   @default("MediSuite")
+  support_email             String   @default("")
+  support_phone             String   @default("")
+  currency                  String   @default("NGN")
+  appointment_interval      Int      @default(30)
+  minimum_cancellation_hours Int     @default(2)
+  maintenance_mode          Boolean  @default(false)
+  updated_at                DateTime @updatedAt
 }

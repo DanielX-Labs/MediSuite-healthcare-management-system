@@ -7,6 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { checkRole } from "@/utils/roles";
 import { record } from "zod";
 import { MedicalHistoryCard } from "./medical-history-card";
+import { EditCarePlan } from "./edit-care-plan";
 
 export const DiagnosisContainer = async ({
   patientId,
@@ -34,9 +35,11 @@ export const DiagnosisContainer = async ({
 
   const diagnosis = data?.diagnosis || null;
   const isPatient = await checkRole("PATIENT");
+  const canEditPlan = (await checkRole("ADMIN")) || ((await checkRole("DOCTOR")) && userId === doctorId);
+  const plan = { treatment_plan: data?.treatment_plan || "", prescriptions: data?.prescriptions || "", lab_request: data?.lab_request || "", notes: data?.notes || "" };
 
   return (
-    <div>
+    <div><div className="mb-4 flex justify-end">{canEditPlan && <EditCarePlan appointmentId={id} initial={plan} />}</div>
       {diagnosis?.length === 0 || !diagnosis ? (
         <div className="flex flex-col items-center justify-center mt-20">
           <NoDataFound note="No diagnosis found" />

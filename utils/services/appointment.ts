@@ -53,9 +53,10 @@ interface AllAppointmentsProps {
   limit?: number | string;
   search?: string;
   id?: string;
+  scope?: "lab" | "billing";
 }
 
-const buildQuery = (id?: string, search?: string) => {
+const buildQuery = (id?: string, search?: string, scope?: "lab" | "billing") => {
   // Base conditions for search if it exists
   const searchConditions: Prisma.AppointmentWhereInput = search
     ? {
@@ -88,13 +89,15 @@ const buildQuery = (id?: string, search?: string) => {
 
   // Combine both conditions with AND if both exist
   const combinedQuery: Prisma.AppointmentWhereInput =
-    id || search
+    id || search || scope
       ? {
           AND: [
             ...(Object.keys(searchConditions).length > 0
               ? [searchConditions]
               : []),
             ...(Object.keys(idConditions).length > 0 ? [idConditions] : []),
+            ...(scope === "lab" ? [{ medical: { some: { lab_test: { some: {} } } } }] : []),
+            ...(scope === "billing" ? [{ bills: { some: {} } }] : []),
           ],
         }
       : {};
@@ -107,6 +110,7 @@ export async function getPatientAppointments({
   limit,
   search,
   id,
+  scope,
 }: AllAppointmentsProps) {
   try {
     const PAGE_NUMBER = Number(page) <= 0 ? 1 : Number(page);
@@ -116,7 +120,7 @@ export async function getPatientAppointments({
 
     const [data, totalRecord] = await Promise.all([
       db.appointment.findMany({
-        where: buildQuery(id, search),
+        where: buildQuery(id, search, scope),
         skip: SKIP,
         take: LIMIT,
         select: {
@@ -150,7 +154,7 @@ export async function getPatientAppointments({
         orderBy: { appointment_date: "desc" },
       }),
       db.appointment.count({
-        where: buildQuery(id, search),
+        where: buildQuery(id, search, scope),
       }),
     ]);
 

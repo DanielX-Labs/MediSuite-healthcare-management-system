@@ -17,6 +17,7 @@ export const routeAccess: RouteAccessProps = {
   "/record/billing(.*)": ["admin", "doctor", "cashier"],
   "/notifications(.*)": ["admin", "doctor", "nurse", "patient", "lab_technician", "cashier"],
   "/leave(.*)": ["admin", "doctor", "nurse", "lab_technician", "cashier"],
+  "/profile(.*)": ["admin", "doctor", "nurse", "patient", "lab_technician", "cashier"],
   "/search(.*)": ["admin", "doctor", "nurse", "patient", "lab_technician", "cashier"],
   "/patient/registrations": ["patient"],
 };

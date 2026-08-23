@@ -11,6 +11,16 @@ function generateRandomColor() {
 const { PrismaClient } = require("@prisma/client");
 const { fakerDE: faker } = require("@faker-js/faker");
 
+function getAppointmentSlotKey(
+  doctorId: string,
+  appointmentDate: Date,
+  time: string
+) {
+  const date = appointmentDate.toISOString().slice(0, 10);
+  const normalizedTime = time.trim().toUpperCase().replace(/\s+/g, " ");
+  return `${doctorId}:${date}:${normalizedTime}`;
+}
+
 const prisma = new PrismaClient();
 
 async function seed() {
@@ -105,13 +115,17 @@ async function seed() {
   for (let i = 0; i < 20; i++) {
     const doctor = doctors[Math.floor(Math.random() * doctors.length)];
     const patient = patients[Math.floor(Math.random() * patients.length)];
+    const appointmentDate = new Date();
+    appointmentDate.setUTCDate(appointmentDate.getUTCDate() + i + 1);
+    const time = "10:00 AM";
 
     await prisma.appointment.create({
       data: {
         patient_id: patient.id,
         doctor_id: doctor.id,
-        appointment_date: faker.date.soon(),
-        time: "10:00",
+        appointment_date: appointmentDate,
+        time,
+        slot_key: getAppointmentSlotKey(doctor.id, appointmentDate, time),
         status: i % 4 === 0 ? "PENDING" : "SCHEDULED",
         type: "Checkup",
         reason: faker.lorem.sentence(),
